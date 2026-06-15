@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Leaderboard - EduQuiz Pro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --bg-dark: #080216;
+        --bg-card: rgba(255, 255, 255, 0.05);
+        --border-line: rgba(255, 255, 255, 0.1);
+        --text-main: #ffffff;
+        --text-muted: #a29bfe;
+        --gold: #ffd700;
+        --silver: #dfdfdf;
+        --bronze: #cd7f32;
+        --accent-cyan: #00f2fe;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #080216 0%, #14093c 100%);
+        color: var(--text-main);
+        margin: 0;
+        padding: 40px 20px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-sizing: border-box;
+      }
+
+      .leaderboard-box {
+        width: 100%;
+        max-width: 700px;
+      }
+
+      /* Header Board */
+      .board-header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+      .board-header h1 {
+        font-size: 2.3rem;
+        font-weight: 800;
+        margin: 0;
+        background: linear-gradient(to right, #00f2fe, #6c5ce7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .board-header p {
+        color: var(--text-muted);
+        margin: 5px 0 0 0;
+        font-size: 1rem;
+      }
+      .live-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        background: rgba(0, 184, 148, 0.15);
+        color: #55efc4;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        margin-top: 10px;
+        border: 1px solid #00b894;
+      }
+      .live-indicator i {
+        animation: blink 1s infinite alternate;
+      }
+
+      /* PODIUM RANKING 3 BESAR VISUAL */
+      .podium-container {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 15px;
+        margin-bottom: 40px;
+        height: 180px;
+      }
+      .podium-spot {
+        background: var(--bg-card);
+        border: 1px solid var(--border-line);
+        border-bottom: none;
+        border-radius: 12px 12px 0 0;
+        width: 110px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding-bottom: 15px;
+        box-sizing: border-box;
+        transition: height 0.5s ease-out;
+      }
+      .podium-name {
+        font-size: 0.85rem;
+        font-weight: 600;
+        max-width: 95px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin-bottom: 5px;
+        text-align: center;
+      }
+      .podium-score {
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+      .podium-medal {
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+
+      .spot-1 {
+        height: 170px;
+        background: rgba(255, 215, 0, 0.08);
+        border-color: rgba(255, 215, 0, 0.3);
+        order: 2;
+      }
+      .spot-1 .podium-score {
+        color: var(--gold);
+      }
+      .spot-2 {
+        height: 135px;
+        background: rgba(223, 223, 223, 0.06);
+        border-color: rgba(223, 223, 223, 0.2);
+        order: 1;
+      }
+      .spot-2 .podium-score {
+        color: var(--silver);
+      }
+      .spot-3 {
+        height: 110px;
+        background: rgba(205, 127, 50, 0.06);
+        border-color: rgba(205, 127, 50, 0.2);
+        order: 3;
+      }
+      .spot-3 .podium-score {
+        color: var(--bronze);
+      }
+
+      /* TAMPILAN LIST TABEL RANKING */
+      .rank-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .rank-item {
+        background: var(--bg-card);
+        border: 1px solid var(--border-line);
+        border-radius: 12px;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        transition: all 0.25s ease;
+      }
+      .rank-item:hover {
+        transform: scale(1.01);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .num {
+        font-size: 1.2rem;
+        font-weight: 800;
+        width: 40px;
+        color: var(--text-muted);
+      }
+      .rank-item.rank-1 .num {
+        color: var(--gold);
+      }
+      .rank-item.rank-2 .num {
+        color: var(--silver);
+      }
+      .rank-item.rank-3 .num {
+        color: var(--bronze);
+      }
+
+      .player-identity {
+        flex: 1;
+        font-weight: 600;
+        font-size: 1.05rem;
+      }
+      .player-metrics {
+        display: flex;
+        gap: 25px;
+        font-size: 0.9rem;
+        align-items: center;
+      }
+
+      .metric-field {
+        text-align: right;
+      }
+      .metric-field span {
+        display: block;
+      }
+      .metric-field .value {
+        font-weight: 700;
+        color: white;
+        font-size: 1.05rem;
+      }
+      .metric-field .label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+
+      @keyframes blink {
+        0% {
+          opacity: 0.3;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="leaderboard-box">
+      <div class="board-header">
+        <h1>Papan Peringkat Live</h1>
+        <p>
+          Room: <strong>{{ room.room_name }}</strong> | PIN:
+          <strong>{{ room.room_code }}</strong>
+        </p>
+        <div class="live-indicator">
+          <i class="fa-solid fa-circle"></i> Memantau Hasil Real-Time
+        </div>
+      </div>
+
+      <div class="podium-container" id="podium-area" style="display: none">
+        <div class="podium-spot spot-1" id="podium-1">
+          <div class="podium-name" id="p1-name">-</div>
+          <div class="podium-score" id="p1-score">0</div>
+          <div class="podium-medal">
+            <i class="fa-solid fa-trophy" style="color: var(--gold)"></i>
+          </div>
+        </div>
+        <div class="podium-spot spot-2" id="podium-2">
+          <div class="podium-name" id="p2-name">-</div>
+          <div class="podium-score" id="p2-score">0</div>
+          <div class="podium-medal">
+            <i class="fa-solid fa-award" style="color: var(--silver)"></i>
+          </div>
+        </div>
+        <div class="podium-spot spot-3" id="podium-3">
+          <div class="podium-name" id="p3-name">-</div>
+          <div class="podium-score" id="p3-score">0</div>
+          <div class="podium-medal">
+            <i class="fa-solid fa-award" style="color: var(--bronze)"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="rank-list" id="leaderboard-rows">
+        <div
+          style="text-align: center; color: var(--text-muted); padding: 40px 0"
+        >
+          <i
+            class="fa-solid fa-spinner fa-spin"
+            style="font-size: 2rem; margin-bottom: 10px"
+          ></i>
+          <p>Menunggu peserta menembus garis finis kuis...</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const roomCode = "{{ room.room_code }}";
+
+      // Fungsi melakukan hit sinkronisasi data ke API Flask
+      async function refreshLeaderboard() {
+        try {
+          const response = await fetch(
+            `/api/room/${roomCode}/leaderboard-data`,
+          );
+          const data = await response.json();
+
+          const listContainer = document.getElementById("leaderboard-rows");
+          const podiumArea = document.getElementById("podium-area");
+
+          if (!data.leaderboard || data.leaderboard.length === 0) {
+            return; // Biarkan placeholder loading tetap berputar jika belum ada yang submit
+          }
+
+          // Tampilkan area podium jika data minimal 1 orang tersedia
+          podiumArea.style.display = "flex";
+
+          // 1. Populasi Data Podium Visual 3 Besar
+          // Rank 1
+          if (data.leaderboard[0]) {
+            document.getElementById("p1-name").innerText =
+              data.leaderboard[0].name;
+            document.getElementById("p1-score").innerText =
+              data.leaderboard[0].score;
+          }
+          // Rank 2
+          if (data.leaderboard[1]) {
+            document.getElementById("p2-name").innerText =
+              data.leaderboard[1].name;
+            document.getElementById("p2-score").innerText =
+              data.leaderboard[1].score;
+            document.getElementById("podium-2").style.opacity = "1";
+          } else {
+            document.getElementById("podium-2").style.opacity = "0.3";
+          }
+          // Rank 3
+          if (data.leaderboard[2]) {
+            document.getElementById("p3-name").innerText =
+              data.leaderboard[2].name;
+            document.getElementById("p3-score").innerText =
+              data.leaderboard[2].score;
+            document.getElementById("podium-3").style.opacity = "1";
+          } else {
+            document.getElementById("podium-3").style.opacity = "0.3";
+          }
+
+          // 2. Populasi Seluruh Baris List Ranking
+          let rowsHTML = "";
+          data.leaderboard.forEach((item) => {
+            rowsHTML += `
+                        <div class="rank-item rank-${item.rank}">
+                            <div class="num">#${item.rank}</div>
+                            <div class="player-identity">${item.name}</div>
+                            <div class="player-metrics">
+                                <div class="metric-field">
+                                    <span class="value" style="color: var(--accent-cyan);">${item.score}</span>
+                                    <span class="label">Skor</span>
+                                </div>
+                                <div class="metric-field">
+                                    <span class="value"><i class="fa-solid fa-clock" style="font-size:0.85rem; color:var(--text-muted);"></i> ${item.time_elapsed}</span>
+                                    <span class="label">Durasi</span>
+                                </div>
+                            </div>
+                        </div>`;
+          });
+
+          listContainer.innerHTML = rowsHTML;
+        } catch (error) {
+          console.error(
+            "Gagal melakukan polling sinkronisasi leaderboard: ",
+            error,
+          );
+        }
+      }
+
+      // Jalankan polling secara periodik setiap 3 detik (3000ms)
+      refreshLeaderboard(); // Eksekusi instan di awal load halaman
+      setInterval(refreshLeaderboard, 3000);
+    </script>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </body>
+</html>

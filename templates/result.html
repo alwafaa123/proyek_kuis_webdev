@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hasil Ujian Kuis - EduQuiz Pro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --bg-dark: #070314;
+        --bg-card: rgba(255, 255, 255, 0.06);
+        --border-line: rgba(255, 255, 255, 0.12);
+        --text-main: #ffffff;
+        --text-muted: #a29bfe;
+        --accent-green: #00b894;
+        --accent-red: #ff7675;
+        --accent-blue: #00f2fe;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #070314 0%, #0f0a2a 100%);
+        color: var(--text-main);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      .result-container {
+        width: 100%;
+        max-width: 500px;
+        background: var(--bg-card);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 2px solid var(--border-line);
+        border-radius: 24px;
+        padding: 40px 30px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+        text-align: center;
+        box-sizing: border-box;
+      }
+
+      /* Lingkaran Skor Utama */
+      .score-circle-wrapper {
+        position: relative;
+        width: 160px;
+        height: 160px;
+        margin: 0 auto 25px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 4px solid var(--border-line);
+        box-shadow: 0 0 20px rgba(108, 92, 231, 0.2);
+      }
+
+      .score-display {
+        font-size: 3rem;
+        font-weight: 800;
+        color: var(--accent-blue);
+      }
+      .score-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: -5px;
+      }
+
+      .congrats-text {
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin: 0 0 5px 0;
+      }
+      .sub-text {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin: 0 0 35px 0;
+      }
+
+      /* Grid Detail Statistik (Benar, Salah, Persentase) */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 35px;
+      }
+
+      .stats-card {
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--border-line);
+        padding: 15px 10px;
+        border-radius: 12px;
+      }
+      .stats-card i {
+        font-size: 1.2rem;
+        margin-bottom: 8px;
+        display: block;
+      }
+      .stats-card .val {
+        font-size: 1.2rem;
+        font-weight: 700;
+        display: block;
+      }
+      .stats-card .lbl {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .icon-correct {
+        color: var(--accent-green);
+      }
+      .icon-wrong {
+        color: var(--accent-red);
+      }
+      .icon-percent {
+        color: #f1c40f;
+      }
+
+      /* Profil Peserta Mini */
+      .player-badge {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 30px;
+        padding: 8px 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        border: 1px solid var(--border-line);
+        margin-bottom: 30px;
+      }
+      .player-badge strong {
+        color: white;
+      }
+
+      /* Tombol Aksi */
+      .btn-exit {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(90deg, #6c5ce7 0%, #8e44ad 100%);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+        text-decoration: none;
+      }
+      .btn-exit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(108, 92, 231, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="result-container">
+      <div class="player-badge">
+        <span
+          ><i class="fa-solid fa-user"></i>
+          <strong>{{ data.name }}</strong></span
+        >
+        <span>|</span>
+        <span>PIN: <strong>{{ data.room_code }}</strong></span>
+      </div>
+
+      <div class="score-circle-wrapper">
+        <div>
+          <div class="score-display">{{ data.score }}</div>
+          <div class="score-label">Skor Akhir</div>
+        </div>
+      </div>
+
+      {% if data.score >= 70.0 %}
+      <div class="congrats-text" style="color: var(--accent-green)">
+        Luar Biasa, Kerja Bagus!
+      </div>
+      <div class="sub-text">
+        Anda telah menyelesaikan tantangan kuis dengan hasil memuaskan.
+      </div>
+      {% else %}
+      <div class="congrats-text" style="color: #f39c12">Tetap Semangat!</div>
+      <div class="sub-text">
+        Hasil yang cukup baik, teruslah belajar dan raih skor terbaik di kuis
+        esok hari.
+      </div>
+      {% endif %}
+
+      <div class="stats-grid">
+        <div class="stats-card">
+          <i class="fa-solid fa-circle-check icon-correct"></i>
+          <span class="val">{{ data.correct }}</span>
+          <span class="lbl">Benar</span>
+        </div>
+
+        <div class="stats-card">
+          <i class="fa-solid fa-circle-xmark icon-wrong"></i>
+          <span class="val">{{ data.wrong }}</span>
+          <span class="lbl">Salah</span>
+        </div>
+
+        <div class="stats-card">
+          <i class="fa-solid fa-percent icon-percent"></i>
+          <span class="val">{{ data.percentage }}%</span>
+          <span class="lbl">Akurasi</span>
+        </div>
+      </div>
+
+      <a href="/" class="btn-exit">
+        Selesai Keluar <i class="fa-solid fa-right-from-bracket"></i>
+      </a>
+    </div>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </body>
+</html>

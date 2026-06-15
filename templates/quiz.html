@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ujian Live - EduQuiz Pro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --bg-dark: #0a051b;
+        --bg-card: rgba(255, 255, 255, 0.06);
+        --border-line: rgba(255, 255, 255, 0.12);
+        --text-white: #ffffff;
+        --text-purple: #b39ddb;
+        --neon-cyan: #00f2fe;
+        --neon-purple: #6c5ce7;
+        --neon-red: #ff7675;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #0a051b 0%, #120c2e 100%);
+        color: var(--text-white);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Top Bar Navigation (Sesi Info & Timer) */
+      .quiz-header {
+        background: rgba(10, 5, 27, 0.85);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-line);
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        sticky: top;
+        z-index: 100;
+      }
+
+      .identity-info h2 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+      .identity-info p {
+        margin: 2px 0 0 0;
+        color: var(--text-purple);
+        font-size: 0.85rem;
+      }
+
+      .timers-wrapper {
+        display: flex;
+        gap: 20px;
+      }
+      .timer-box {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border-line);
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .timer-box i {
+        color: var(--neon-cyan);
+      }
+      .timer-box.critical {
+        border-color: var(--neon-red);
+        color: var(--neon-red);
+        animation: pulse 1s infinite alternate;
+      }
+
+      /* Progress Bar Area */
+      .progress-container {
+        width: 100%;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.05);
+        position: relative;
+      }
+      .progress-bar {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--neon-cyan),
+          var(--neon-purple)
+        );
+        transition: width 0.4s ease;
+      }
+
+      /* Main Workspace Layout */
+      .quiz-container {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 20px;
+        box-sizing: border-box;
+      }
+      .quiz-card {
+        width: 100%;
+        max-width: 800px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-line);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        box-sizing: border-box;
+      }
+
+      .question-meta {
+        font-size: 0.9rem;
+        color: var(--neon-cyan);
+        font-weight: 600;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+      }
+      .question-text {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 30px;
+        line-height: 1.6;
+      }
+
+      /* Pilihan Jawaban GRID (2x2 Layout) */
+      .options-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 35px;
+      }
+      @media (max-width: 650px) {
+        .options-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .option-item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 2px solid var(--border-line);
+        border-radius: 12px;
+        padding: 18px 24px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.25s ease;
+      }
+      .option-item:hover {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: var(--text-purple);
+      }
+      .option-item.selected {
+        background: rgba(108, 92, 231, 0.15);
+        border-color: var(--neon-purple);
+        box-shadow: 0 0 12px rgba(108, 92, 231, 0.3);
+      }
+
+      .option-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+      .option-item.selected .option-badge {
+        background: var(--neon-purple);
+        color: white;
+      }
+
+      /* Controller Footer Buttons */
+      .quiz-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .btn-nav {
+        padding: 12px 28px;
+        border-radius: 10px;
+        border: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        transition: 0.3s;
+      }
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-line);
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .btn-secondary:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: linear-gradient(90deg, #00f2fe, #4facfe);
+        color: #0a051b;
+        box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 242, 254, 0.5);
+      }
+
+      /* Loading Screen UI */
+      .loading-screen {
+        text-align: center;
+        font-size: 1.2rem;
+        color: var(--text-purple);
+      }
+      .loading-screen i {
+        font-size: 3rem;
+        color: var(--neon-cyan);
+        margin-bottom: 15px;
+        animation: spin 1s infinite linear;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes pulse {
+        0% {
+          opacity: 0.7;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="quiz-header">
+      <div class="identity-info">
+        <h2 id="room-title">Memuat Sesi...</h2>
+        <p>
+          <i class="fa-solid fa-user"></i>
+          <span id="player-name">{{ session.get('participant_name') }}</span> |
+          PIN: {{ session.get('room_code') }}
+        </p>
+      </div>
+
+      <div class="timers-wrapper">
+        <div class="timer-box" id="box-q-timer" title="Sisa waktu soal ini">
+          <i class="fa-solid fa-hourglass-half"></i> Soal:
+          <span id="q-timer">00s</span>
+        </div>
+        <div
+          class="timer-box"
+          id="box-total-timer"
+          title="Sisa waktu ujian global"
+        >
+          <i class="fa-solid fa-clock"></i> Sisa Waktu:
+          <span id="total-timer">00:00</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="top-progress"></div>
+    </div>
+
+    <main class="quiz-container">
+      <div class="quiz-card" id="quiz-wrapper">
+        <div class="loading-screen">
+          <i class="fa-solid fa-circle-notch"></i>
+          <p>Sinkronisasi Bank Soal Kuis, Mohon Tunggu...</p>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // State Manajemen Aplikasi Kuis
+      let questions = [];
+      let currentIndex = 0;
+      let userAnswers = {}; // Format key-value: { questionId: "A" }
+
+      // Pacing & Timer State (Nilai default disesuaikan via API)
+      let totalTimeRemaining = 30 * 60; // Default 30 Menit (detik)
+      let questionTimeLimit = 20; // Default 20 Detik per soal
+      let questionTimeRemaining = 20;
+      let totalDurationElapsed = 0; // Untuk metric pengerjaan
+
+      // Interval Handlers
+      let totalTimerInterval;
+      let questionTimerInterval;
+
+      // Inisialisasi awal saat DOM siap
+      document.addEventListener("DOMContentLoaded", () => {
+        fetchQuizData();
+      });
+
+      async function fetchQuizData() {
+        try {
+          // 1. Ambil data room info untuk menyetel timer konfigurasi admin
+          // Disini kita mengasumsikan kuis meload info room dan bank soal
+          document.getElementById("room-title").innerText =
+            "Kuis Berjalan: {{ session.get('room_code') }}";
+
+          // Pada skema profesional, kita bisa tarik parameter langsung
+          // Untuk kesederhanaan, kita hardcode sesuai data room terbuat:
+          totalTimeRemaining = 30 * 60; // 30 Menit
+          questionTimeLimit = 20; // 20 Detik
+
+          // 2. Fetch Bank Soal Acak dari API Backend yang sudah dibuat di app.py
+          const response = await fetch("/api/quiz-questions");
+          const data = await response.json();
+
+          if (data.error || !data.questions || data.questions.length === 0) {
+            document.getElementById("quiz-wrapper").innerHTML = `
+                        <div style="text-align:center; padding: 20px;">
+                            <i class="fa-solid fa-triangle-exclamation" style="font-size:3rem; color:var(--neon-red);"></i>
+                            <p style="margin-top:15px;">Gagal memuat soal. Bank soal kosong atau sesi tidak valid.</p>
+                            <a href="/" class="btn-nav btn-primary" style="text-decoration:none; margin-top:15px;">Kembali</a>
+                        </div>`;
+            return;
+          }
+
+          questions = data.questions;
+          questionTimeRemaining = questionTimeLimit;
+
+          // 3. Nyalakan Engine Engine Timer & Render
+          startTotalTimer();
+          startQuestionTimer();
+          renderQuestion();
+        } catch (error) {
+          console.error("Quiz Initialization Error: ", error);
+        }
+      }
+
+      // --- SISTEM TIMERS CONTROL ---
+
+      function startTotalTimer() {
+        totalTimerInterval = setInterval(() => {
+          totalTimeRemaining--;
+          totalDurationElapsed++;
+
+          let mins = Math.floor(totalTimeRemaining / 60);
+          let secs = totalTimeRemaining % 60;
+
+          document.getElementById("total-timer").innerText =
+            `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+
+          // Alert visual jika waktu global sisa 2 menit lagi
+          if (totalTimeRemaining <= 120) {
+            document
+              .getElementById("box-total-timer")
+              .classList.add("critical");
+          }
+
+          // Auto submit jika durasi total kuis habis habis
+          if (totalTimeRemaining <= 0) {
+            clearInterval(totalTimerInterval);
+            autoSubmitQuiz();
+          }
+        }, 1000);
+      }
+
+      function startQuestionTimer() {
+        questionTimeRemaining = questionTimeLimit;
+        document.getElementById("box-q-timer").classList.remove("critical");
+
+        // Bersihkan interval lama jika ada
+        if (questionTimerInterval) clearInterval(questionTimerInterval);
+
+        questionTimerInterval = setInterval(() => {
+          questionTimeRemaining--;
+          document.getElementById("q-timer").innerText =
+            `${questionTimeRemaining}s`;
+
+          if (questionTimeRemaining <= 5) {
+            document.getElementById("box-q-timer").classList.add("critical");
+          }
+
+          // Jika waktu per soal habis, otomatis kunci dan paksa pindah / submit
+          if (questionTimeRemaining <= 0) {
+            clearInterval(questionTimerInterval);
+            handleQuestionTimeout();
+          }
+        }, 1000);
+      }
+
+      function handleQuestionTimeout() {
+        // Jika belum menjawab, kunci dengan string kosong ""
+        const currentQ = questions[currentIndex];
+        if (!userAnswers[currentQ.id]) {
+          userAnswers[currentQ.id] = "";
+        }
+
+        // Pindah ke soal berikutnya atau paksa submit jika ini soal terakhir
+        if (currentIndex < questions.length - 1) {
+          nextQuestion();
+        } else {
+          autoSubmitQuiz();
+        }
+      }
+
+      // --- RENDER DOM ENGINE ---
+
+      function renderQuestion() {
+        if (questions.length === 0) return;
+
+        const currentQ = questions[currentIndex];
+        const wrapper = document.getElementById("quiz-wrapper");
+
+        // Update Top Progress Bar
+        const progressPercent = ((currentIndex + 1) / questions.length) * 100;
+        document.getElementById("top-progress").style.width =
+          `${progressPercent}%`;
+
+        // Bangun Template Soal & Pilihan Jawaban
+        let optionsHTML = "";
+        currentQ.options.forEach((opt) => {
+          // Cek apakah opsi ini sudah pernah dipilih sebelumnya oleh user
+          const isSelected =
+            userAnswers[currentQ.id] === opt.key ? "selected" : "";
+          optionsHTML += `
+                    <div class="option-item ${isSelected}" onclick="selectAnswer('${currentQ.id}', '${opt.key}')">
+                        <div class="option-badge">${opt.key}</div>
+                        <div class="option-text-val">${opt.text}</div>
+                    </div>`;
+        });
+
+        wrapper.innerHTML = `
+                <div class="question-meta">Pertanyaan ${currentIndex + 1} dari ${questions.length}</div>
+                <div class="question-text">${currentQ.question}</div>
+                
+                <div class="options-grid">
+                    ${optionsHTML}
+                </div>
+                
+                <div class="quiz-footer">
+                    <button class="btn-nav btn-secondary" onclick="prevQuestion()" ${currentIndex === 0 ? "disabled" : ""}>
+                        <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                    </button>
+                    
+                    ${
+                      currentIndex === questions.length - 1
+                        ? `<button class="btn-nav btn-primary" style="background:linear-gradient(90deg, #ff7675, #d63031); color:white;" onclick="confirmFinishQuiz()">
+                            Selesai & Kirim <i class="fa-solid fa-paper-plane"></i>
+                         </button>`
+                        : `<button class="btn-nav btn-primary" onclick="nextQuestion()">
+                            Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                         </button>`
+                    }
+                </div>`;
+      }
+
+      // --- INTERACTION HANDLERS ---
+
+      function selectAnswer(questionId, optionKey) {
+        userAnswers[questionId] = optionKey;
+
+        // Render ulang untuk efek visual seleksi warna ungu neon
+        renderQuestion();
+      }
+
+      function nextQuestion() {
+        if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+          startQuestionTimer(); // Reset timer khusus untuk soal yang baru
+        }
+      }
+
+      function prevQuestion() {
+        if (currentIndex > 0) {
+          currentIndex--;
+          renderQuestion();
+          startQuestionTimer(); // Guru/Dosen mengizinkan reset pewaktuan saat meninjau ulang
+        }
+      }
+
+      function confirmFinishQuiz() {
+        if (
+          confirm(
+            "Apakah Anda yakin ingin menyelesaikan kuis ini dan mengirimkan seluruh jawaban?",
+          )
+        ) {
+          autoSubmitQuiz();
+        }
+      }
+
+      // --- NETWORK TRANSAKSI SUBMISSION ---
+
+      async function autoSubmitQuiz() {
+        // Hentikan seluruh counter interval runtime
+        clearInterval(totalTimerInterval);
+        clearInterval(questionTimerInterval);
+
+        document.getElementById("quiz-wrapper").innerHTML = `
+                <div class="loading-screen">
+                    <i class="fa-solid fa-circle-notch"></i>
+                    <p>Mengkalkulasi skor Anda dan mengamankan lembar jawaban...</p>
+                </div>`;
+
+        try {
+          // Kirim payload jawaban ke endpoint API yang berada di app.py
+          const response = await fetch("/api/submit-quiz", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              answers: userAnswers,
+              completion_time: totalDurationElapsed,
+            }),
+          });
+
+          const result = await response.json();
+          if (result.success && result.redirect) {
+            // Alihkan peserta ke halaman hasil nilai
+            window.location.href = result.redirect;
+          } else {
+            alert("Terjadi kesalahan pengiriman. Hubungi Pengawas.");
+          }
+        } catch (error) {
+          console.error("Submission error: ", error);
+          alert("Koneksi terputus. Sistem mencoba mengirim ulang.");
+        }
+      }
+    </script>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </body>
+</html>

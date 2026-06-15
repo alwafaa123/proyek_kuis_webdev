@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gabung Kuis - EduQuiz Pro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      /* Desain Tema Utama Gamer-Edukatif (Khas Quizizz/Wayground) */
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(
+          135deg,
+          #2c003e 0%,
+          #03001e 50%,
+          #7303c0 100%
+        );
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      .join-box {
+        width: 100%;
+        max-width: 450px;
+        background: rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 2px solid rgba(255, 255, 255, 0.12);
+        border-radius: 24px;
+        padding: 40px 35px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        text-align: center;
+        box-sizing: border-box;
+      }
+
+      .logo-area {
+        margin-bottom: 30px;
+      }
+
+      .logo-area i {
+        font-size: 3.5rem;
+        color: #00f2fe;
+        text-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+        margin-bottom: 10px;
+      }
+
+      .logo-area h1 {
+        color: #ffffff;
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin: 0;
+        letter-spacing: 1px;
+        background: linear-gradient(to right, #00f2fe, #4facfe);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .logo-area p {
+        color: #b39ddb;
+        font-size: 0.95rem;
+        margin: 5px 0 0 0;
+      }
+
+      /* Form Input Styling */
+      .form-group {
+        margin-bottom: 22px;
+        text-align: left;
+      }
+
+      .form-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .form-input-wrapper i {
+        position: absolute;
+        left: 16px;
+        color: #a29bfe;
+        font-size: 1.1rem;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 16px 16px 16px 48px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: #ffffff;
+        font-size: 1.05rem;
+        font-weight: 500;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: #00f2fe;
+        background: rgba(0, 0, 0, 0.5);
+        box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+      }
+
+      /* Kode Room input dibuat kapital & berjarak lebar */
+      .input-code {
+        text-align: center;
+        padding-left: 16px;
+        letter-spacing: 4px;
+        font-family: monospace;
+        font-size: 1.3rem;
+        color: #00f2fe;
+      }
+
+      /* Tombol Masuk/Join */
+      .btn-join {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+        border: none;
+        border-radius: 12px;
+        color: #0d0626;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(0, 242, 254, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-transform: uppercase;
+      }
+
+      .btn-join:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 242, 254, 0.6);
+        filter: brightness(1.1);
+      }
+
+      .btn-join:active {
+        transform: translateY(0);
+      }
+
+      /* Alerts Custom Layout */
+      .alert {
+        padding: 14px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .alert-danger {
+        background: rgba(214, 48, 49, 0.2);
+        border: 1px solid #d63031;
+        color: #ff7675;
+      }
+      .alert-warning {
+        background: rgba(241, 196, 15, 0.2);
+        border: 1px solid #f1c40f;
+        color: #ffeaa7;
+      }
+
+      .admin-link {
+        margin-top: 30px;
+        font-size: 0.85rem;
+      }
+      .admin-link a {
+        color: #b39ddb;
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+      .admin-link a:hover {
+        color: #00f2fe;
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="join-box">
+      <div class="logo-area">
+        <i class="fa-solid fa-gamepad"></i>
+        <h1>EduQuiz Pro</h1>
+        <p>Masukkan identitas dan kode PIN untuk bermain</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span>{{ message }}</span>
+      </div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <form action="{{ url_for('index') }}" method="POST" autocomplete="off">
+        <div class="form-group">
+          <div class="form-input-wrapper">
+            <i class="fa-solid fa-user"></i>
+            <input
+              type="text"
+              name="participant_name"
+              class="form-input"
+              placeholder="Masukkan Nama Anda"
+              maxlength="20"
+              required
+              autofocus
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-input-wrapper">
+            <input
+              type="text"
+              name="room_code"
+              class="form-input input-code"
+              placeholder="PIN ROOM"
+              maxlength="6"
+              pattern="\d{6}"
+              title="6 Digit angka PIN Room"
+              required
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-join">
+          Mulai Game <i class="fa-solid fa-circle-play"></i>
+        </button>
+      </form>
+
+      <div class="admin-link">
+        <a href="{{ url_for('admin_login') }}"
+          ><i class="fa-solid fa-lock"></i> Portal Instruktur / Admin</a
+        >
+      </div>
+    </div>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </body>
+</html>

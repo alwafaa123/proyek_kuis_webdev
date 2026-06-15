@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manajemen Room - EduQuiz Pro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --bg-primary: #0f0c1b;
+        --bg-surface: rgba(255, 255, 255, 0.06);
+        --border-surface: rgba(255, 255, 255, 0.1);
+        --text-main: #ffffff;
+        --text-muted: #a29bfe;
+        --accent-purple: #6c5ce7;
+        --accent-green: #00b894;
+        --accent-yellow: #f1c40f;
+        --accent-red: #d63031;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #0f0c1b 0%, #1a103c 100%);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+      }
+
+      .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Sidebar Style */
+      .sidebar {
+        width: 260px;
+        background: rgba(15, 12, 27, 0.8);
+        border-right: 1px solid var(--border-surface);
+        padding: 30px 20px;
+        box-sizing: border-box;
+      }
+      .sidebar-brand {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .sidebar-item a {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        transition: all 0.3s;
+      }
+      .sidebar-item.active a,
+      .sidebar-item a:hover {
+        background: var(--accent-purple);
+        color: #ffffff;
+      }
+
+      /* Konten Utama */
+      .main-content {
+        flex: 1;
+        padding: 40px;
+        box-sizing: border-box;
+        overflow-y: auto;
+      }
+
+      .header-section {
+        margin-bottom: 30px;
+      }
+      .header-section h1 {
+        margin: 0 0 5px 0;
+        font-size: 1.8rem;
+      }
+      .header-section p {
+        color: var(--text-muted);
+        margin: 0;
+        font-size: 0.95rem;
+      }
+
+      /* Layout Grid Utama */
+      .room-layout {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 30px;
+      }
+      @media (max-width: 1024px) {
+        .room-layout {
+          grid-template-columns: 1fr;
+        }
+        .dashboard-container {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+        }
+      }
+
+      /* Panel Form Pembuatan Room */
+      .card-panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-surface);
+        border-radius: 16px;
+        padding: 25px;
+        height: fit-content;
+      }
+      .card-panel h2 {
+        font-size: 1.2rem;
+        margin-top: 0;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .card-panel h2 i {
+        color: var(--accent-purple);
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+      }
+      label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+      input,
+      select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-surface);
+        border-radius: 8px;
+        padding: 12px 16px;
+        color: white;
+        font-family: inherit;
+        font-size: 0.95rem;
+        transition: 0.3s;
+      }
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent-purple);
+        box-shadow: 0 0 8px rgba(108, 92, 231, 0.3);
+      }
+
+      .btn {
+        width: 100%;
+        padding: 14px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1rem;
+        color: white;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .btn-purple {
+        background: var(--accent-purple);
+        box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+      }
+      .btn-purple:hover {
+        background: #5649c0;
+        transform: translateY(-2px);
+      }
+      .btn-red {
+        background: var(--accent-red);
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        width: auto;
+        border-radius: 6px;
+      }
+      .btn-red:hover {
+        background: #b32425;
+      }
+
+      /* List Room Cards */
+      .room-list-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .room-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-surface);
+        border-radius: 16px;
+        padding: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+      }
+      .room-card:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .room-info h3 {
+        margin: 0 0 10px 0;
+        font-size: 1.3rem;
+        font-weight: 600;
+      }
+      .room-meta {
+        display: flex;
+        gap: 20px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        flex-wrap: wrap;
+      }
+      .room-meta span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .room-meta i {
+        color: var(--accent-purple);
+      }
+
+      /* Code Badge ala Wayground */
+      .code-display-box {
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
+      }
+      .room-code-badge {
+        background: rgba(0, 184, 148, 0.15);
+        border: 2px dashed var(--accent-green);
+        color: #55efc4;
+        font-size: 1.6rem;
+        font-weight: 700;
+        padding: 8px 20px;
+        border-radius: 10px;
+        letter-spacing: 2px;
+        font-family: monospace;
+      }
+
+      /* Flash Message Systems */
+      .alert {
+        padding: 14px 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        font-size: 0.95rem;
+        background: rgba(0, 184, 148, 0.15);
+        border: 1px solid var(--accent-green);
+        color: #55efc4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <i class="fa-solid fa-graduation-cap"></i> EduQuiz Pro
+        </div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_dashboard') }}"
+              ><i class="fa-solid fa-chart-pie"></i> Statistik</a
+            >
+          </li>
+          <li class="sidebar-item active">
+            <a href="{{ url_for('admin_rooms') }}"
+              ><i class="fa-solid fa-door-open"></i> Sesi Room</a
+            >
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_questions') }}"
+              ><i class="fa-solid fa-book"></i> Bank Soal</a
+            >
+          </li>
+          <li class="sidebar-item" style="margin-top: 50px">
+            <a href="{{ url_for('admin_logout') }}" style="color: #ff8080"
+              ><i class="fa-solid fa-right-from-bracket"></i> Keluar</a
+            >
+          </li>
+        </ul>
+      </aside>
+
+      <main class="main-content">
+        <div class="header-section">
+          <h1>Sesi Room Live</h1>
+          <p>Buka dan kelola ruang ujian instan untuk audiens Anda.</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %} {% if messages %} {% for
+        msg in messages %}
+        <div class="alert"><i class="fa-solid fa-bullhorn"></i> {{ msg }}</div>
+        {% endfor %} {% endif %} {% endwith %}
+
+        <div class="room-layout">
+          <div class="card-panel">
+            <h2><i class="fa-solid fa-circle-plus"></i> Buka Room Baru</h2>
+            <form
+              action="{{ url_for('admin_rooms') }}"
+              method="POST"
+              autocomplete="off"
+            >
+              <div class="form-group">
+                <label for="room_name">NAMA / TOPIK ROOM</label>
+                <input
+                  type="text"
+                  id="room_name"
+                  name="room_name"
+                  placeholder="Contoh: Kuis Ujian Akhir OS"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="timer_total">TIMER KESELURUHAN (DURASI KUIS)</label>
+                <select id="timer_total" name="timer_total" required>
+                  <option value="15">15 Menit</option>
+                  <option value="30" selected>30 Menit</option>
+                  <option value="45">45 Menit</option>
+                  <option value="60">60 Menit</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="timer_question">TIMER PER BUTIR SOAL</label>
+                <select id="timer_question" name="timer_question" required>
+                  <option value="10">10 Detik</option>
+                  <option value="20" selected>20 Detik</option>
+                  <option value="30">30 Detik</option>
+                  <option value="60">60 Detik</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-purple">
+                <i class="fa-solid fa-rocket"></i> Publish Room Kuis
+              </button>
+            </form>
+          </div>
+
+          <div class="room-list-container">
+            <h2 style="font-size: 1.2rem; margin: 0">
+              <i
+                class="fa-solid fa-satellite-dish"
+                style="color: var(--accent-green)"
+              ></i>
+              Daftar Room Berjalan
+            </h2>
+
+            {% for r in rooms %}
+            <div class="room-card">
+              <div class="room-info">
+                <h3>{{ r.room_name }}</h3>
+                <div class="room-meta">
+                  <span
+                    ><i class="fa-solid fa-stopwatch"></i> Total: {{
+                    r.timer_total }} m</span
+                  >
+                  <span
+                    ><i class="fa-solid fa-clock"></i> Per Soal: {{
+                    r.timer_question }} s</span
+                  >
+                  <span
+                    ><i class="fa-solid fa-user-group"></i> Tergabung: {{
+                    r.total_joined }} Player</span
+                  >
+                </div>
+              </div>
+
+              <div class="code-display-box">
+                <div class="room-code-badge">{{ r.room_code }}</div>
+                <form
+                  action="{{ url_for('delete_room', room_id=r.id) }}"
+                  method="POST"
+                  onsubmit="
+                    return confirm(
+                      'Menutup room akan menghapus seluruh sesi pengerjaan peserta di dalamnya. Lanjutkan?',
+                    );
+                  "
+                >
+                  <button type="submit" class="btn btn-red">
+                    <i class="fa-solid fa-power-off"></i> Tutup Room
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% else %}
+            <div
+              class="room-card"
+              style="
+                justify-content: center;
+                color: var(--text-muted);
+                font-size: 0.95rem;
+                border-style: dashed;
+              "
+            >
+              Belum ada room kuis yang dibuka. Silakan buat di panel sebelah
+              kiri.
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </main>
+    </div>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </body>
+</html>

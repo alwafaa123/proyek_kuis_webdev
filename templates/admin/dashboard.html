@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Admin - EduQuiz Pro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        --bg-primary: #0f0c1b;
+        --bg-surface: rgba(255, 255, 255, 0.06);
+        --border-surface: rgba(255, 255, 255, 0.1);
+        --text-main: #ffffff;
+        --text-muted: #a29bfe;
+        --accent-purple: #6c5ce7;
+        --accent-cyan: #00f2fe;
+        --accent-green: #00b894;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #0f0c1b 0%, #1a103c 100%);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+      }
+
+      .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Sidebar Navigation */
+      .sidebar {
+        width: 260px;
+        background: rgba(15, 12, 27, 0.8);
+        border-right: 1px solid var(--border-surface);
+        padding: 30px 20px;
+        box-sizing: border-box;
+      }
+      .sidebar-brand {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .sidebar-item a {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        transition: all 0.3s;
+      }
+      .sidebar-item.active a,
+      .sidebar-item a:hover {
+        background: var(--accent-purple);
+        color: #ffffff;
+      }
+
+      /* Area Utama */
+      .main-content {
+        flex: 1;
+        padding: 40px;
+        box-sizing: border-box;
+        overflow-y: auto;
+      }
+      .header-title {
+        margin-top: 0;
+        margin-bottom: 30px;
+        font-size: 1.8rem;
+      }
+
+      /* Summary Information Cards Counter */
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 35px;
+      }
+      @media (max-width: 768px) {
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+        .charts-grid {
+          grid-template-columns: 1fr !important;
+        }
+        .dashboard-container {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+        }
+      }
+
+      .metric-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-surface);
+        border-radius: 12px;
+        padding: 20px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .metric-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 5px 0 0 0;
+      }
+      .metric-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+      .metric-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        background: rgba(108, 92, 231, 0.15);
+        color: var(--accent-purple);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+
+      /* GRID UNTUK GRAFIK CHART.JS */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+      }
+      .chart-box {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-surface);
+        border-radius: 16px;
+        padding: 25px;
+        box-sizing: border-box;
+        min-height: 340px;
+      }
+      .chart-box h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .chart-container-wrapper {
+        position: relative;
+        height: 260px;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <i class="fa-solid fa-graduation-cap"></i> EduQuiz Pro
+        </div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item active">
+            <a href="{{ url_for('admin_dashboard') }}"
+              ><i class="fa-solid fa-chart-pie"></i> Statistik</a
+            >
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_rooms') }}"
+              ><i class="fa-solid fa-door-open"></i> Sesi Room</a
+            >
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_questions') }}"
+              ><i class="fa-solid fa-book"></i> Bank Soal</a
+            >
+          </li>
+          <li class="sidebar-item" style="margin-top: 50px">
+            <a href="{{ url_for('admin_logout') }}" style="color: #ff8080"
+              ><i class="fa-solid fa-right-from-bracket"></i> Keluar</a
+            >
+          </li>
+        </ul>
+      </aside>
+
+      <main class="main-content">
+        <h1 class="header-title">Analitik & Performa Kuis</h1>
+
+        <div class="summary-grid">
+          <div class="metric-card">
+            <div>
+              <div class="metric-label">Total Sesi Room</div>
+              <h4 class="metric-value" id="sum-rooms">0</h4>
+            </div>
+            <div class="metric-icon"><i class="fa-solid fa-door-open"></i></div>
+          </div>
+          <div class="metric-card">
+            <div>
+              <div class="metric-label">Peserta Terdaftar</div>
+              <h4 class="metric-value" id="sum-players">0</h4>
+            </div>
+            <div
+              class="metric-icon"
+              style="
+                color: var(--accent-cyan);
+                background: rgba(0, 242, 254, 0.15);
+              "
+            >
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div>
+              <div class="metric-label">Rata-Rata Nilai</div>
+              <h4 class="metric-value" id="sum-avg">0.0</h4>
+            </div>
+            <div
+              class="metric-icon"
+              style="
+                color: var(--accent-green);
+                background: rgba(0, 184, 148, 0.15);
+              "
+            >
+              <i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-box">
+            <h3>
+              <i
+                class="fa-solid fa-chart-simple"
+                style="color: var(--accent-purple)"
+              ></i>
+              Jumlah Peserta per Sesi Room
+            </h3>
+            <div class="chart-container-wrapper">
+              <canvas id="roomsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <h3>
+              <i class="fa-solid fa-chart-pie" style="color: #f1c40f"></i>
+              Distribusi Penyebaran Nilai Ujian
+            </h3>
+            <div class="chart-container-wrapper">
+              <canvas id="distributionChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-box" style="grid-column: span 2">
+            <h3>
+              <i
+                class="fa-solid fa-chart-line"
+                style="color: var(--accent-cyan)"
+              ></i>
+              Nilai 5 Peserta Terbaik (Global High Scores)
+            </h3>
+            <div class="chart-container-wrapper" style="height: 280px">
+              <canvas id="performersChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // Opsi Global untuk Chart agar serasi dengan Tema Dark Mode Pro
+      const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: "#a29bfe", font: { family: "Poppins" } } },
+        },
+        scales: {
+          x: {
+            grid: { color: "rgba(255,255,255,0.05)" },
+            ticks: { color: "#a29bfe" },
+          },
+          y: {
+            grid: { color: "rgba(255,255,255,0.05)" },
+            ticks: { color: "#a29bfe", beginAtZero: true },
+          },
+        },
+      };
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        try {
+          // Ambil data statistik dari REST API Flask
+          const response = await fetch("/api/admin/stats-data");
+          const stats = await response.json();
+
+          // 1. Set Counter Nilai Numerik Atas
+          document.getElementById("sum-rooms").innerText =
+            stats.summary.total_rooms;
+          document.getElementById("sum-players").innerText =
+            stats.summary.total_players;
+          document.getElementById("sum-avg").innerText =
+            stats.summary.average_score;
+
+          // 2. Render Chart 1: Jumlah Peserta Per Room (Bar Chart)
+          new Chart(document.getElementById("roomsChart"), {
+            type: "bar",
+            data: {
+              labels: stats.rooms_chart.labels,
+              datasets: [
+                {
+                  label: "Jumlah Peserta",
+                  data: stats.rooms_chart.data,
+                  backgroundColor: "rgba(108, 92, 231, 0.6)",
+                  borderColor: "#6c5ce7",
+                  borderWidth: 2,
+                  borderRadius: 6,
+                },
+              ],
+            },
+            options: chartOptions,
+          });
+
+          // 3. Render Chart 2: Distribusi Nilai (Doughnut Chart)
+          new Chart(document.getElementById("distributionChart"), {
+            type: "doughnut",
+            data: {
+              labels: stats.distribution_chart.labels,
+              datasets: [
+                {
+                  data: stats.distribution_chart.data,
+                  backgroundColor: [
+                    "#ff7675", // 0-20
+                    "#e67e22", // 21-40
+                    "#f1c40f", // 41-60
+                    "#3498db", // 61-80
+                    "#00b894", // 81-100
+                  ],
+                  borderWidth: 0,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: "right", labels: { color: "#a29bfe" } },
+              },
+            },
+          });
+
+          // 4. Render Chart 3: Top 5 Performa Peserta (Line Chart)
+          new Chart(document.getElementById("performersChart"), {
+            type: "line",
+            data: {
+              labels: stats.performers_chart.labels,
+              datasets: [
+                {
+                  label: "Skor Akhir Peserta",
+                  data: stats.performers_chart.data,
+                  fill: true,
+                  backgroundColor: "rgba(0, 242, 254, 0.1)",
+                  borderColor: "#00f2fe",
+                  tension: 0.3,
+                  pointBackgroundColor: "#ffffff",
+                  pointRadius: 5,
+                },
+              ],
+            },
+            options: chartOptions,
+          });
+        } catch (error) {
+          console.error("Gagal memuat visualisasi bagan Chart.js:", error);
+        }
+      });
+    </script>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </body>
+</html>

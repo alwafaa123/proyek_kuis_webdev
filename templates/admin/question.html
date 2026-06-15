@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bank Soal - EduQuiz Pro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --bg-primary: #0f0c1b;
+        --bg-surface: rgba(255, 255, 255, 0.06);
+        --border-surface: rgba(255, 255, 255, 0.1);
+        --text-main: #ffffff;
+        --text-muted: #a29bfe;
+        --accent-purple: #6c5ce7;
+        --accent-green: #00b894;
+        --accent-red: #d63031;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #0f0c1b 0%, #1a103c 100%);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+      }
+
+      .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Sidebar Sesuai Tema Dashboard */
+      .sidebar {
+        width: 260px;
+        background: rgba(15, 12, 27, 0.8);
+        border-right: 1px solid var(--border-surface);
+        padding: 30px 20px;
+        box-sizing: border-box;
+      }
+      .sidebar-brand {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .sidebar-item a {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        transition: all 0.3s;
+      }
+      .sidebar-item.active a,
+      .sidebar-item a:hover {
+        background: var(--accent-purple);
+        color: #ffffff;
+      }
+
+      /* Konten Utama */
+      .main-content {
+        flex: 1;
+        padding: 40px;
+        box-sizing: border-box;
+        overflow-y: auto;
+      }
+
+      .action-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      .btn-group {
+        display: flex;
+        gap: 10px;
+      }
+
+      /* Tombol Utilitas UI */
+      .btn {
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        color: white;
+        transition: 0.3s;
+      }
+      .btn-purple {
+        background: var(--accent-purple);
+      }
+      .btn-green {
+        background: var(--accent-green);
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border-surface);
+        color: var(--text-muted);
+      }
+      .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+      }
+      .btn-red {
+        background: var(--accent-red);
+      }
+
+      /* Form Card */
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-surface);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 30px;
+      }
+      .card h2 {
+        font-size: 1.2rem;
+        margin-top: 0;
+        margin-bottom: 20px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+      @media (max-width: 768px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .dashboard-container {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+        }
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 15px;
+      }
+      .form-group-full {
+        grid-column: span 2;
+      }
+      @media (max-width: 768px) {
+        .form-group-full {
+          grid-column: span 1;
+        }
+      }
+
+      label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+      input,
+      select,
+      textarea {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-surface);
+        border-radius: 6px;
+        padding: 12px;
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent-purple);
+      }
+
+      /* Tabel Soal */
+      .table-container {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-surface);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-surface);
+      }
+      th {
+        background: rgba(0, 0, 0, 0.2);
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+      .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: bold;
+        font-size: 0.8rem;
+        background: rgba(0, 184, 148, 0.2);
+        color: var(--accent-green);
+      }
+
+      /* Alert System */
+      .alert {
+        padding: 14px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+        background: rgba(108, 92, 231, 0.2);
+        border: 1px solid var(--accent-purple);
+        color: #a29bfe;
+      }
+
+      /* Modal Overlay */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+      .modal-content {
+        background: #16122c;
+        border: 1px solid var(--border-surface);
+        border-radius: 16px;
+        padding: 30px;
+        width: 90%;
+        max-width: 700px;
+        max-height: 85vh;
+        overflow-y: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <i class="fa-solid fa-graduation-cap"></i> EduQuiz Pro
+        </div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_dashboard') }}"
+              ><i class="fa-solid fa-chart-pie"></i> Statistik</a
+            >
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_rooms') }}"
+              ><i class="fa-solid fa-door-open"></i> Sesi Room</a
+            >
+          </li>
+          <li class="sidebar-item active">
+            <a href="{{ url_for('admin_questions') }}"
+              ><i class="fa-solid fa-book"></i> Bank Soal</a
+            >
+          </li>
+          <li class="sidebar-item" style="margin-top: 50px">
+            <a href="{{ url_for('admin_logout') }}" style="color: #ff8080"
+              ><i class="fa-solid fa-right-from-bracket"></i> Keluar</a
+            >
+          </li>
+        </ul>
+      </aside>
+
+      <main class="main-content">
+        <div class="action-header">
+          <div>
+            <h1 style="margin: 0 0 5px 0">Manajemen Bank Soal</h1>
+            <p style="color: var(--text-muted); margin: 0">
+              Kelola inventori kuis pilihan ganda secara masal.
+            </p>
+          </div>
+
+          <div class="btn-group">
+            <a href="{{ url_for('export_questions') }}" class="btn btn-outline"
+              ><i class="fa-solid fa-file-export"></i> Export CSV</a
+            >
+            <form
+              action="{{ url_for('import_questions') }}"
+              method="POST"
+              enctype="multipart/form-data"
+              style="display: inline-flex; gap: 5px"
+            >
+              <input
+                type="file"
+                name="file"
+                accept=".csv"
+                required
+                style="display: none"
+                id="importFile"
+                onchange="this.form.submit()"
+              />
+              <button
+                type="button"
+                class="btn btn-green"
+                onclick="document.getElementById('importFile').click()"
+              >
+                <i class="fa-solid fa-file-import"></i> Import CSV
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %} {% if messages %} {% for
+        msg in messages %}
+        <div class="alert">
+          <i class="fa-solid fa-circle-info"></i> {{ msg }}
+        </div>
+        {% endfor %} {% endif %} {% endwith %}
+
+        <div class="card">
+          <h2><i class="fa-solid fa-plus"></i> Tambah Soal Pilihan Ganda</h2>
+          <form action="{{ url_for('admin_questions') }}" method="POST">
+            <div class="form-grid">
+              <div class="form-group form-group-full">
+                <label>TEKS PERTANYAAN</label>
+                <textarea
+                  name="question"
+                  rows="3"
+                  placeholder="Tuliskan butir soal kuis disini..."
+                  required
+                ></textarea>
+              </div>
+              <div class="form-group">
+                <label>OPSI A</label
+                ><input type="text" name="option_a" required />
+              </div>
+              <div class="form-group">
+                <label>OPSI B</label
+                ><input type="text" name="option_b" required />
+              </div>
+              <div class="form-group">
+                <label>OPSI C</label
+                ><input type="text" name="option_c" required />
+              </div>
+              <div class="form-group">
+                <label>OPSI D</label
+                ><input type="text" name="option_d" required />
+              </div>
+              <div class="form-group">
+                <label>JAWABAN BENAR</label>
+                <select name="correct_answer" required>
+                  <option value="A">Opsi A</option>
+                  <option value="B">Opsi B</option>
+                  <option value="C">Opsi C</option>
+                  <option value="D">Opsi D</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>BOBOT POIN SOAL</label
+                ><input
+                  type="number"
+                  name="points"
+                  value="10"
+                  min="1"
+                  required
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              class="btn btn-purple"
+              style="margin-top: 15px"
+            >
+              <i class="fa-solid fa-floppy-disk"></i> Simpan ke Bank Soal
+            </button>
+          </form>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Pertanyaan</th>
+                <th style="width: 100px; text-align: center">Kunci</th>
+                <th style="width: 80px; text-align: center">Poin</th>
+                <th style="width: 180px; text-align: center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for q in questions %}
+              <tr>
+                <td>
+                  <strong>{{ q.question }}</strong><br />
+                  <small style="color: var(--text-muted)"
+                    >A: {{q.option_a}} | B: {{q.option_b}} | C: {{q.option_c}} |
+                    D: {{q.option_d}}</small
+                  >
+                </td>
+                <td style="text-align: center">
+                  <span class="badge">{{ q.correct_answer }}</span>
+                </td>
+                <td style="text-align: center">{{ q.points }}</td>
+                <td style="text-align: center">
+                  <div class="btn-group" style="justify-content: center">
+                    <button
+                      class="btn btn-outline"
+                      style="padding: 6px 12px; font-size: 0.8rem"
+                      onclick="openEditModal('{{ q.id }}', '{{ q.question|e }}', '{{ q.option_a|e }}', '{{ q.option_b|e }}', '{{ q.option_c|e }}', '{{ q.option_d|e }}', '{{ q.correct_answer }}', '{{ q.points }}')"
+                    >
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <form
+                      action="{{ url_for('delete_question', question_id=q.id) }}"
+                      method="POST"
+                      onsubmit="
+                        return confirm('Hapus soal ini secara permanen?');
+                      "
+                    >
+                      <button
+                        type="submit"
+                        class="btn btn-red"
+                        style="padding: 6px 12px; font-size: 0.8rem"
+                      >
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td
+                  colspan="4"
+                  style="text-align: center; color: var(--text-muted)"
+                >
+                  Belum ada data soal di Bank Data. Silakan tambah atau gunakan
+                  fitur import.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <div id="editModal" class="modal">
+      <div class="modal-content">
+        <h2 style="margin-top: 0">
+          <i class="fa-solid fa-pen-to-square"></i> Ubah Butir Data Soal
+        </h2>
+        <form id="editForm" method="POST">
+          <div class="form-grid">
+            <div class="form-group form-group-full">
+              <label>TEKS PERTANYAAN</label
+              ><textarea
+                id="edit_question"
+                name="question"
+                rows="3"
+                required
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label>OPSI A</label
+              ><input type="text" id="edit_option_a" name="option_a" required />
+            </div>
+            <div class="form-group">
+              <label>OPSI B</label
+              ><input type="text" id="edit_option_b" name="option_b" required />
+            </div>
+            <div class="form-group">
+              <label>OPSI C</label
+              ><input type="text" id="edit_option_c" name="option_c" required />
+            </div>
+            <div class="form-group">
+              <label>OPSI D</label
+              ><input type="text" id="edit_option_d" name="option_d" required />
+            </div>
+            <div class="form-group">
+              <label>JAWABAN BENAR</label>
+              <select id="edit_correct_answer" name="correct_answer" required>
+                <option value="A">Opsi A</option>
+                <option value="B">Opsi B</option>
+                <option value="C">Opsi C</option>
+                <option value="D">Opsi D</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>BOBOT POIN SOAL</label
+              ><input
+                type="number"
+                id="edit_points"
+                name="points"
+                min="1"
+                required
+              />
+            </div>
+          </div>
+          <div
+            class="btn-group"
+            style="margin-top: 20px; justify-content: flex-end"
+          >
+            <button
+              type="button"
+              class="btn btn-outline"
+              onclick="closeEditModal()"
+            >
+              Batal
+            </button>
+            <button type="submit" class="btn btn-purple">Perbarui Data</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const modal = document.getElementById("editModal");
+      const editForm = document.getElementById("editForm");
+
+      function openEditModal(
+        id,
+        question,
+        optA,
+        optB,
+        optC,
+        optD,
+        correct,
+        points,
+      ) {
+        editForm.action = "/admin/questions/edit/" + id;
+        document.getElementById("edit_question").value = question;
+        document.getElementById("edit_option_a").value = optA;
+        document.getElementById("edit_option_b").value = optB;
+        document.getElementById("edit_option_c").value = optC;
+        document.getElementById("edit_option_d").value = optD;
+        document.getElementById("edit_correct_answer").value = correct;
+        document.getElementById("edit_points").value = points;
+        modal.style.display = "flex";
+      }
+
+      function closeEditModal() {
+        modal.style.display = "none";
+      }
+      window.onclick = function (event) {
+        if (event.target == modal) {
+          closeEditModal();
+        }
+      };
+    </script>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </body>
+</html>
